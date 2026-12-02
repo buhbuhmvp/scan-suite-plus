@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- gc-theme -->
+<link rel="stylesheet" href="gc-theme.css">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scan Suite+ — web · APK · code scanning</title>
+<style>
+  :root{--bg:#0b0f14;--panel:#121821;--panel2:#0f141c;--line:#242c38;--tx:#e6edf3;
+        --dim:#93a4b8;--acc:#00ff8c;--warn:#f0a500;--crit:#f85149;--high:#ff7b72;
+        --med:#d29922;--low:#58a6ff;--info:#8b949e}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.55 system-ui,Segoe UI,Roboto,sans-serif}
+  header{padding:16px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  h1{font-size:18px;margin:0;color:var(--acc)}
+  .sub{color:var(--dim);font-size:12.5px}
+  main{padding:18px 22px 60px;max-width:1180px;margin:0 auto}
+  .tabs{display:flex;gap:8px;margin:0 0 16px}
+  .tab{padding:9px 16px;border:1px solid var(--line);border-radius:9px;background:var(--panel);
+       cursor:pointer;font-weight:600;color:var(--dim)}
+  .tab.on{border-color:var(--acc);color:var(--acc);background:#0f1a16}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 16px}
+  label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--warn);margin:0 0 6px}
+  input[type=text],input[type=password]{width:100%;padding:11px 12px;border-radius:9px;border:1px solid var(--line);
+       background:var(--panel2);color:var(--tx);font:13.5px/1.4 Consolas,monospace}
+  input[type=file]{color:var(--dim);font-size:12.5px;margin-top:6px}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+  .row>div{flex:1;min-width:240px}
+  button{padding:11px 20px;border-radius:9px;border:1px solid var(--acc);background:#0f1a16;color:var(--acc);
+         font-weight:700;cursor:pointer}
+  button:disabled{opacity:.4;cursor:not-allowed}
+  button.ghost{border-color:var(--line);color:var(--dim);background:var(--panel2);font-weight:600}
+  .auth{display:flex;gap:9px;align-items:flex-start;margin:12px 0 0;color:var(--dim);font-size:12.5px}
+  .auth input{margin-top:3px}
+  #log{background:#070a0e;border:1px solid var(--line);border-radius:10px;padding:12px;height:240px;
+       overflow:auto;font:12.5px/1.5 Consolas,monospace;white-space:pre-wrap;color:#c9d6e4}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .chip{padding:5px 11px;border-radius:20px;border:1px solid var(--line);font-size:12px;background:var(--panel2)}
+  .CRITICAL{color:var(--crit);border-color:var(--crit)}.HIGH{color:var(--high);border-color:var(--high)}
+  .MEDIUM{color:var(--med);border-color:var(--med)}.LOW{color:var(--low);border-color:var(--low)}
+  .INFO{color:var(--info)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:8px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--dim);font-size:11.5px;text-transform:uppercase;letter-spacing:.5px}
+  code{background:#0a0e13;padding:2px 5px;border-radius:5px;font:12px Consolas,monospace;color:#9fe8c0;word-break:break-all}
+  .gallery{display:flex;gap:10px;flex-wrap:wrap}
+  .gallery figure{margin:0;width:300px}
+  .gallery img{width:100%;border:1px solid var(--line);border-radius:8px;background:#000}
+  .gallery figcaption{color:var(--dim);font-size:11px;margin-top:4px;word-break:break-all}
+  a{color:var(--low)}
+  .muted{color:var(--dim);font-size:12.5px}
+  .kpi{display:flex;gap:18px;flex-wrap:wrap;margin:4px 0 12px}
+  .kpi div{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 14px;min-width:110px}
+  .kpi b{display:block;font-size:19px;color:var(--acc)}
+  .hide{display:none}
+  .banner{border:1px solid var(--warn);background:#1e1707;color:#ffd88a;border-radius:10px;padding:10px 13px;
+          font-size:12.5px;margin-bottom:14px}
+</style>
+  <meta name="description" content="Scan Suite+ — web · APK · code scanning Authorized targets only. These are real, read-only probes. Scanning systems you do not own or have written…">
+  <meta property="og:description" content="Scan Suite+ — web · APK · code scanning Authorized targets only. These are real, read-only probes. Scanning systems you do not own or have written…">
+  <meta name="twitter:card" content="summary">
+  <meta property="og:title" content="Scan Suite+ — web · APK · code scanning">
+  <meta name="robots" content="index,follow">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "headline": "Scan Suite+ — web · APK · code scanning", "description": "Scan Suite+ — web · APK · code scanning Authorized targets only. These are real, read-only probes. Scanning systems you do not own or have written…", "inLanguage": "en"}</script>
+</head>
+<body>
+<header>
+  <h1>🔍 Scan Suite+</h1>
+  <span class="sub">web sweep · APK analysis · code &amp; malware scan — read-only, evidence-capturing</span>
+</header>
+
+<main>
+  <div class="banner">
+    <b>Authorized targets only.</b> These are real, read-only probes. Scanning systems you do not own
+    or have written permission to test is illegal. Findings are indicators for you to confirm by hand.
+  </div>
+
+  <div class="tabs">
+    <div class="tab on" data-mode="web">🌐 Web sweep</div>
+    <div class="tab" data-mode="apk">📱 APK</div>
+    <div class="tab" data-mode="code">🧬 Code / malware</div>
+  </div>
+
+  <div class="card" id="formCard">
+    <div id="webFields">
+      <label for="target">Target URL or domain</label>
+      <input type="text" id="target" placeholder="https://example.com  or  example.com" autocomplete="off">
+      <div class="row" style="margin-top:12px">
+        <div>
+          <label for="authh">Auth header (optional — same-host only)</label>
+          <input type="text" id="authh" placeholder="Cookie: session=…   or   Authorization: Bearer …" autocomplete="off">
+        </div>
+        <div style="flex:0 0 auto">
+          <label for="deep">Depth</label>
+          <label style="text-transform:none;color:var(--tx);font-size:13px">
+            <input type="checkbox" id="deep" checked> deep (paths + APIs + subdomains)
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div id="apkFields" class="hide">
+      <label for="apkpath">APK path on this machine</label>
+      <input type="text" id="apkpath" placeholder="C:\path\to\app.apk" autocomplete="off">
+      <input type="file" id="apkfile" accept=".apk,.aab,.jar,.zip">
+      <div class="muted">Pick a file to upload it into the app's temp folder, or type a path directly.</div>
+    </div>
+
+    <div id="codeFields" class="hide">
+      <label for="codepath">Folder or archive to scan</label>
+      <input type="text" id="codepath" placeholder="E:\Projects\MyApp   or   C:\path\app.zip" autocomplete="off">
+      <div class="muted">Scans source, config, and archive contents for malicious code and exploitable patterns.</div>
+    </div>
+
+    <div class="auth">
+      <input type="checkbox" id="authz">
+      <label for="authz" style="text-transform:none;color:var(--dim);letter-spacing:0;margin:0;font-size:12.5px">
+        I confirm I own these systems or have written authorization to test them.
+      </label>
+    </div>
+
+    <!-- Scope-compliance toggle for exposed data. The SAFE mode is the default: a scan
+         records which categories are reachable and how many, but stores no values at all. -->
+    <div class="auth">
+      <input type="checkbox" id="capdata">
+      <label for="capdata" style="text-transform:none;color:var(--dim);letter-spacing:0;margin:0;font-size:12.5px">
+        Capture exposed data as <b>masked proof</b> (off by default).
+        <span style="color:var(--warn,#f0a500)">Off</span> = categories + counts only, no
+        values stored, nothing to leak. <span style="color:var(--warn,#f0a500)">On</span> =
+        adds a masked preview, the length, and a SHA-256 prefix per match — never a full
+        secret or personal record. Check the program policy first: HackerOne's disclosure
+        guidelines say a report should not include third-party PII, and some programs
+        (e.g. USPS) forbid data exfiltration outright.
+      </label>
+    </div>
+
+    <div class="row" style="margin-top:14px">
+      <div style="flex:0 0 auto"><button id="run" disabled>▶ Start scan</button></div>
+      <div style="flex:0 0 auto"><button id="selftest" class="ghost">🩺 Self-test</button></div>
+      <div style="flex:0 0 auto"><button id="opengal" class="ghost">📁 Evidence folder</button></div>
+      <div style="flex:1"><span class="muted" id="statusline"></span></div>
+    </div>
+  </div>
+
+  <div class="card" id="logCard" style="display:none">
+    <label>Live scan log</label>
+    <div id="log"></div>
+  </div>
+
+  <div class="card" id="resCard" style="display:none">
+    <div class="kpi" id="kpis"></div>
+    <div class="chips" id="chips"></div>
+    <div id="notes"></div>
+    <div style="overflow:auto"><table id="findings"><thead></thead><tbody></tbody></table></div>
+    <div style="margin-top:14px" class="row">
+      <div style="flex:0 0 auto"><button id="dlreport" class="ghost">⬇ Report (markdown)</button></div>
+      <div style="flex:1"><span class="muted" id="shotinfo"></span></div>
+    </div>
+    <div class="gallery" id="gallery" style="margin-top:14px"></div>
+    <div id="dossinfo" style="margin-top:16px"></div>
+  </div>
+</main>
+
+<script>
+(async function () {
+  const $ = (id) => document.getElementById(id);
+  let mode = 'web', jobId = null, timer = null;
+
+  const SEV = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'INFO'];
+
+  document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
+    mode = t.dataset.mode;
+    $('webFields').classList.toggle('hide', mode !== 'web');
+    $('apkFields').classList.toggle('hide', mode !== 'apk');
+    $('codeFields').classList.toggle('hide', mode !== 'code');
+  });
+
+  $('authz').onchange = () => { $('run').disabled = !$('authz').checked; };
+
+  $('apkfile').onchange = async (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    $('statusline').textContent = 'Uploading ' + f.name + '…';
+    const fd = new FormData();
+    fd.append('file', f);
+    try {
+      const r = await fetch('/api/upload', { method: 'POST', body: fd });
+      const d = await r.json();
+      if (d.path) { $('apkpath').value = d.path; $('statusline').textContent = 'Ready: ' + d.path; }
+      else { $('statusline').textContent = d.error || 'upload failed'; }
+    } catch (err) { $('statusline').textContent = 'upload failed: ' + err; }
+  };
+
+  $('opengal').onclick = async () => {
+    const d = await (await fetch('/api/shots')).json();
+    $('statusline').textContent = 'Evidence folder: ' + d.dir + '  (' + d.files.length + ' file(s), browser: ' + d.browser + ')';
+  };
+
+  $('selftest').onclick = async () => {
+    $('logCard').style.display = 'block';
+    $('log').textContent = 'Running self-test…';
+    const d = await (await fetch('/api/selftest')).json();
+    $('log').textContent = d.output;
+  };
+
+  $('run').onclick = async () => {
+    if (!$('authz').checked) return;
+    const body = { mode: mode, authorized: true };
+    if (mode === 'web') {
+      body.target = $('target').value.trim();
+      body.deep = $('deep').checked;
+      body.auth_header = $('authh').value.trim();
+      // Scope-compliance toggle. OFF by default: the scan records WHICH categories of
+      // data are exposed and how many, but no values at all. ON adds masked proof only
+      // (preview + length + hash), never a full secret or personal record.
+      body.capture_data = $('capdata') ? $('capdata').checked : false;
+      if (!body.target) { $('statusline').textContent = 'Enter a target first.'; return; }
+    } else if (mode === 'apk') {
+      body.path = $('apkpath').value.trim();
+      if (!body.path) { $('statusline').textContent = 'Enter or pick an APK first.'; return; }
+    } else {
+      body.path = $('codepath').value.trim();
+      if (!body.path) { $('statusline').textContent = 'Enter a folder or archive first.'; return; }
+    }
+    $('run').disabled = true;
+    $('resCard').style.display = 'none';
+    $('logCard').style.display = 'block';
+    $('log').textContent = 'Starting…';
+    $('statusline').textContent = 'Scan running…';
+    try {
+      const r = await fetch('/api/scan', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+      });
+      const d = await r.json();
+      if (d.error) {
+        $('log').textContent = 'Error: ' + d.error;
+        $('run').disabled = false; $('statusline').textContent = '';
+        return;
+      }
+      jobId = d.job;
+      timer = setInterval(poll, 1200);
+    } catch (err) {
+      $('log').textContent = 'Request failed: ' + err;
+      $('run').disabled = false;
+    }
+  };
+
+  async function poll() {
+    if (!jobId) return;
+    let d;
+    try { d = await (await fetch('/api/job/' + jobId)).json(); } catch (e) { return; }
+    $('log').textContent = (d.log || []).join('\n');
+    $('log').scrollTop = $('log').scrollHeight;
+
+    if (d.status === 'done' || d.status === 'error') {
+      clearInterval(timer); timer = null;
+      $('run').disabled = false;
+      $('statusline').textContent = d.status === 'done'
+        ? 'Done — ' + d.finding_count + ' finding(s)'
+        : 'Failed: ' + (d.error || 'unknown error');
+      render(d);
+    }
+  }
+
+  function kpi(v, label) { return '<div><b>' + v + '</b>' + label + '</div>'; }
+
+  function render(d) {
+    $('resCard').style.display = 'block';
+    const s = d.stats || {};
+    let k = kpi(d.finding_count, 'findings');
+    if (d.kind === 'web') {
+      k += kpi(s.pages || 0, 'pages') + kpi(s.paths || 0, 'paths') + kpi(s.apis || 0, 'API endpoints') + kpi(s.subdomains || 0, 'subdomains');
+    } else if (d.kind === 'code') {
+      k += kpi(s.files || 0, 'files') + kpi(s.malware_indicators || 0, 'malware indicators') + kpi(s.exploitable || 0, 'exploitable');
+    } else {
+      const a = s.apk || {};
+      k += kpi((a.permissions || []).length, 'permissions') + kpi((a.dex_files || []).length, 'dex files')
+         + kpi((a.native_libs || []).length, 'native libs') + kpi((a.embeddings || []).length || '', '');
+    }
+    $('kpis').innerHTML = k;
+
+    const c = d.counts || {};
+    $('chips').innerHTML = SEV.filter(x => c[x]).map(x => '<span class="chip ' + x + '">' + x + ' ' + c[x] + '</span>').join('')
+      + (d.evidence_mode ? '<span class="chip">evidence: ' + d.evidence_mode + '</span>' : '');
+
+    $('notes').innerHTML = (s.notes || []).map(n => '<div class="muted">⚠ ' + esc(n) + '</div>').join('');
+
+    const rows = (d.findings || []).slice().sort((a, b) => SEV.indexOf(a.sev) - SEV.indexOf(b.sev));
+    let head = '<tr><th>Sev</th><th>Conf</th><th>Finding</th><th>Where</th><th>Evidence</th><th>CVSS</th><th>Fix</th></tr>';
+    let body = '';
+    if (!rows.length) {
+      body = '<tr><td colspan="7" class="muted">No findings on this scan.</td></tr>';
+    } else {
+      for (const f of rows) {
+        body += '<tr>'
+          + '<td class="' + f.sev + '"><b>' + f.sev + '</b></td>'
+          + '<td>' + (f.confidence === 'verified' ? '<b style="color:#00ff8c">verified</b>' : esc(f.confidence || 'likely')) + '</td>'
+          + '<td>' + esc(f.title || f.key) + '<div class="muted">' + esc(f.cwe || '') + '</div></td>'
+          + '<td><code>' + esc((f.url || '').slice(0, 90)) + '</code></td>'
+          + '<td>' + esc((f.evidence || '').slice(0, 220)) + '</td>'
+          + '<td>' + (f.cvss ? f.cvss.toFixed(1) + ' ' + esc(f.rating || '') : '-') + '</td>'
+          + '<td>' + esc((f.fix || '').slice(0, 160)) + '</td>'
+          + '</tr>';
+      }
+    }
+    $('findings').innerHTML = '<thead>' + head + '</thead><tbody>' + body + '</tbody>';
+
+    const shots = d.screenshots || [];
+    $('shotinfo').textContent = shots.length
+      ? shots.length + ' evidence capture(s) saved in the app Screenshots folder'
+      : 'No evidence captures (no hits, or no browser available).';
+    $('gallery').innerHTML = shots.map(f => f.toLowerCase().endsWith('.png')
+      ? '<figure><a href="/screenshots/' + encodeURIComponent(f) + '" target="_blank"><img src="/screenshots/' + encodeURIComponent(f) + '"></a><figcaption>' + esc(f) + '</figcaption></figure>'
+      : '<figure><a href="/screenshots/' + encodeURIComponent(f) + '" target="_blank">' + esc(f) + '</a><figcaption>HTML evidence</figcaption></figure>'
+    ).join('');
+
+    $('dlreport').onclick = () => { window.open('/api/report/' + d.id, '_blank'); };
+
+    // per-finding evidence dossiers (evidence.py): code, exploit, repro, impact, fix
+    const dsets = d.dossiers || [];
+    const didx = d.dossier_index ? String(d.dossier_index).split(/[\\/]/).pop() : '';
+    let dHtml = '';
+    if (dsets.length || didx) {
+      dHtml = '<div style="margin-bottom:6px"><b>Evidence dossiers (HTML)</b> — affected code in '
+        + 'original text, exploit code, how it was done, how to repeat it, what it does if exploited, '
+        + 'how to fix it, screenshots.</div>'
+        + (didx ? '<div style="margin-bottom:6px"><a href="/dossiers/' + encodeURIComponent(didx)
+                  + '" target="_blank">📄 Full summary — all findings (index)</a></div>' : '')
+        + '<ul style="margin:4px 0 0 18px">'
+        + dsets.map(p => {
+            const b = String(p).split(/[\\/]/).pop();
+            return '<li><a href="/dossiers/' + encodeURIComponent(b) + '" target="_blank">' + esc(b) + '</a></li>';
+          }).join('')
+        + '</ul>';
+    }
+    $('dossinfo').innerHTML = dHtml;
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+})();
+</script>
+</body>
+</html>

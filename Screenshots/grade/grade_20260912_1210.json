@@ -1,0 +1,40 @@
+{
+ "score": {
+  "tp": 0,
+  "fn": 4,
+  "n": 4,
+  "precision": 0.0,
+  "recall": 0.0,
+  "f1": 0.0,
+  "fp": 0
+ },
+ "cases": [
+  {
+   "id": "sqli_get",
+   "verdict": "MISSED",
+   "present": true
+  },
+  {
+   "id": "sqli_blind",
+   "verdict": "MISSED",
+   "present": true
+  },
+  {
+   "id": "xss_reflected",
+   "verdict": "MISSED",
+   "present": true
+  },
+  {
+   "id": "cmdi",
+   "verdict": "n/a (target not vulnerable)",
+   "present": false
+  },
+  {
+   "id": "lfi",
+   "verdict": "MISSED",
+   "present": true
+  }
+ ],
+ "fp": 0,
+ "out_of_set": 4
+}

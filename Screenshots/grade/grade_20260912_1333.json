@@ -1,0 +1,40 @@
+{
+ "score": {
+  "tp": 3,
+  "fn": 0,
+  "n": 3,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "fp": 0
+ },
+ "cases": [
+  {
+   "id": "sqli_get",
+   "verdict": "DETECTED",
+   "present": true
+  },
+  {
+   "id": "sqli_blind",
+   "verdict": "UNCONFIRMED (ground truth not established \u2014 not scored)",
+   "present": false
+  },
+  {
+   "id": "xss_reflected",
+   "verdict": "DETECTED",
+   "present": true
+  },
+  {
+   "id": "cmdi",
+   "verdict": "n/a (target not vulnerable)",
+   "present": false
+  },
+  {
+   "id": "lfi",
+   "verdict": "DETECTED",
+   "present": true
+  }
+ ],
+ "fp": 0,
+ "out_of_set": 4
+}

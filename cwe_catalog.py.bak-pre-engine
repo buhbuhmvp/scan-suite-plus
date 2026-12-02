@@ -1,0 +1,296 @@
+#!/usr/bin/env python3
+"""cwe_catalog.py — CWE definition catalog for Scan Suite+.
+
+The scanner reports findings tagged with CWE IDs. This supplies the *definition* behind
+each ID (name, description, why it matters, mitigations, MITRE link) so a dossier or
+report is self-contained instead of sending the reader to a website.
+
+Definitions come from MITRE's own CWE API (cwe-api.mitre.org), fetched by
+`tmp_build_cwe.py` and bundled as `cwe_catalog.json` so the app works offline.
+
+    python cwe_catalog.py --list          # every catalogued weakness
+    python cwe_catalog.py --show CWE-79   # one definition
+    python cwe_catalog.py --refresh       # re-fetch from MITRE
+    python cwe_catalog.py --selftest      # TRUE testing: assert the catalog is complete
+"""
+import argparse
+import html
+import json
+import os
+import re
+import sys
+import time
+import urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CATALOG = os.path.join(HERE, "cwe_catalog.json")
+API = "https://cwe-api.mitre.org/api/v1/cwe/weakness/%s"
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) ScanSuite+/1.0"}
+
+_CACHE = None
+
+
+def load():
+    global _CACHE
+    if _CACHE is None:
+        try:
+            with open(CATALOG, encoding="utf-8") as fh:
+                _CACHE = json.load(fh)
+        except Exception:
+            _CACHE = {"weaknesses": {}, "_source": "missing"}
+    return _CACHE
+
+
+def _norm(cid):
+    """Accept '79', 'CWE-79', 'cwe_79' and return 'CWE-79'."""
+    if cid is None:
+        return ""
+    s = str(cid).upper().strip()
+    m = re.search(r"(\d+)", s)
+    return "CWE-%s" % m.group(1) if m else ""
+
+
+def get(cid):
+    """Definition dict for one CWE, or None."""
+    return (load().get("weaknesses") or {}).get(_norm(cid))
+
+
+def all_ids():
+    return sorted((load().get("weaknesses") or {}).keys(),
+                  key=lambda k: int(k.split("-")[1]))
+
+
+def _mit_text(m):
+    """Mitigations arrive as dicts from MITRE: {id, phase[], strategy, description}."""
+    if isinstance(m, dict):
+        bits = []
+        if m.get("phase"):
+            bits.append("/".join(m["phase"]))
+        if m.get("strategy"):
+            bits.append(m["strategy"])
+        head = " — ".join(bits)
+        desc = m.get("description") or ""
+        return ("%s: %s" % (head, desc)) if head else desc
+    return str(m)
+
+
+def render_text(cid):
+    d = get(cid)
+    if not d:
+        return "CWE %s: no definition in the catalog." % (cid or "?")
+    out = ["%s — %s" % (d["id"], d["name"])]
+    if d.get("abstraction"):
+        out.append("Abstraction: %s" % d["abstraction"])
+    if d.get("description"):
+        out.append(d["description"])
+    if d.get("extended"):
+        out.append(d["extended"][:600])
+    for c in (d.get("consequences") or [])[:3]:
+        imp = ", ".join(c.get("impact") or [])
+        if imp:
+            out.append("Impact if exploited: %s%s" % (imp, (" — %s" % c["note"][:200]) if c.get("note") else ""))
+    if d.get("mitigations"):
+        out.append("Mitigations (MITRE):")
+        out += ["  - %s" % _mit_text(m)[:300] for m in d["mitigations"][:5]]
+    out.append(d.get("url", ""))
+    return "\n".join(out)
+
+
+def render_html(cid):
+    """A definition block for the dossiers/reports. Placeholder-free, escaped."""
+    d = get(cid)
+    if not d:
+        return ('<div class="box"><b>CWE %s</b> — no catalogued definition; '
+                'see https://cwe.mitre.org/</div>' % html.escape(_norm(cid)))
+    bits = ['<div class="box"><div class="cwehead"><b>%s</b> — %s</div>'
+            % (html.escape(d["id"]), html.escape(d["name"]))]
+    meta = []
+    if d.get("abstraction"):
+        meta.append("abstraction: %s" % d["abstraction"])
+    if d.get("status"):
+        meta.append("status: %s" % d["status"])
+    if d.get("likelihood"):
+        meta.append("likelihood of exploit: %s" % str(d["likelihood"]).lower())
+    if meta:
+        bits.append('<div class="cwemeta">%s</div>' % html.escape(" · ".join(meta)))
+    if d.get("description"):
+        bits.append('<p>%s</p>' % html.escape(d["description"]))
+    if d.get("extended"):
+        bits.append('<p class="cweext">%s</p>' % html.escape(d["extended"][:900]))
+    cons = [c for c in (d.get("consequences") or []) if (c.get("impact") or c.get("note"))]
+    if cons:
+        bits.append('<div class="cwemit">What MITRE says this causes if exploited</div><ul>%s</ul>'
+                    % "".join("<li><b>%s</b>%s</li>"
+                              % (html.escape(", ".join(c.get("impact") or []) or "see note"),
+                                 (" — " + html.escape(c["note"][:300])) if c.get("note") else "")
+                              for c in cons[:4]))
+    if d.get("mitigations"):
+        bits.append('<div class="cwemit">How to mitigate (MITRE, %d measure(s))</div><ul>%s</ul>'
+                    % (len(d["mitigations"]),
+                       "".join("<li>%s</li>" % html.escape(_mit_text(m)[:400])
+                               for m in d["mitigations"][:6])))
+    else:
+        bits.append('<div class="cwemeta">MITRE lists no specific mitigation for this '
+                    'class-level weakness.</div>')
+    bits.append('<div class="cwemeta"><a href="%s" target="_blank">%s</a></div></div>'
+                % (html.escape(d.get("url", "")), html.escape(d.get("url", ""))))
+    return "".join(bits)
+
+
+def appendix_markdown(cids):
+    """A 'CWE reference' appendix for the markdown/HTML reports."""
+    seen, out = set(), ["## CWE reference", "",
+                        "Definitions from MITRE's CWE catalog (bundled, source: %s)."
+                        % load().get("_source", "n/a"), ""]
+    for cid in cids:
+        n = _norm(cid)
+        if not n or n in seen:
+            continue
+        seen.add(n)
+        d = get(n)
+        if not d:
+            out.append("- **%s** — not catalogued; https://cwe.mitre.org/" % n)
+            continue
+        out.append("- **%s — %s**" % (d["id"], d["name"]))
+        if d.get("description"):
+            out.append("  %s" % " ".join(d["description"].split())[:400])
+        if d.get("url"):
+            out.append("  %s" % d["url"])
+    return "\n".join(out)
+
+
+def refresh():
+    """Re-fetch from MITRE (network). Keeps ids already in the catalog and adds any
+    new CWE the scanner has started reporting."""
+    import subprocess
+    print("refreshing from MITRE ...", flush=True)
+    r = subprocess.run([sys.executable, os.path.join(HERE, "tmp_build_cwe.py")],
+                       cwd=HERE, capture_output=True, text=True, timeout=900)
+    print(r.stdout[-1200:] or r.stderr[-600:])
+    global _CACHE
+    _CACHE = None
+    return r.returncode == 0
+
+
+def scanner_ids(source="knowledge.py"):
+    p = os.path.join(HERE, source)
+    if not os.path.exists(p):
+        return []
+    with open(p, encoding="utf-8", errors="replace") as fh:
+        return sorted({int(x) for x in re.findall(r"CWE-(\d+)", fh.read())})
+
+
+def selftest(verbose=True):
+    """TRUE testing: every CWE the scanner can emit must have a real definition.
+
+    Asserts, not vibes:
+      * the catalog file loads and is non-empty
+      * every CWE ID referenced in knowledge.py resolves to a definition
+      * each definition has a name, a non-trivial description and a MITRE URL
+      * IDs are well-formed and unique
+      * in a frozen exe (where knowledge.py may be absent) the bundled catalog still
+        resolves the ids the app reports
+    """
+    checks, failures = [], []
+
+    def check(name, ok, detail=""):
+        checks.append((name, bool(ok), detail))
+        if not ok:
+            failures.append("%s %s" % (name, detail))
+
+    cat = load()
+    w = cat.get("weaknesses") or {}
+    check("catalog loads", bool(w), "%d entries" % len(w))
+    check("catalog has source note", bool(cat.get("_source")), str(cat.get("_source"))[:60])
+
+    ids = all_ids()
+    check("ids well-formed", all(re.match(r"^CWE-\d+$", i) for i in ids),
+          "%s" % [i for i in ids if not re.match(r"^CWE-\d+$", i)][:5])
+    check("ids unique", len(ids) == len(set(ids)), "%d ids" % len(ids))
+
+    # ids the scanner can emit (source tree; skip silently when frozen)
+    src = scanner_ids()
+    if src:
+        missing = ["CWE-%d" % i for i in src if "CWE-%d" % i not in w]
+        check("every scanner CWE is catalogued", not missing, "missing: %s" % missing)
+        # the reverse direction: catalog entries the scanner cannot emit are allowed
+        # (they are still useful reference), but we report the count.
+        check("catalog covers scanner ids count", len(w) >= len(src),
+              "catalog %d vs scanner %d" % (len(w), len(src)))
+
+    bad_name = [i for i in ids if len((w[i].get("name") or "")) < 4]
+    bad_desc = [i for i in ids if len((w[i].get("description") or "")) < 40]
+    bad_url = [i for i in ids if "cwe.mitre.org/data/definitions/" not in (w[i].get("url") or "")]
+    check("every entry has a real name", not bad_name, "%s" % bad_name[:5])
+    check("every entry has a description", not bad_desc, "%s" % bad_desc[:5])
+    check("every entry has a MITRE link", not bad_url, "%s" % bad_url[:5])
+
+    # spot-check known definitions against MITRE's own wording (these are the classes
+    # this scanner reports most; a wrong name here means the catalog is mis-mapped)
+    anchors = {
+        "CWE-79": "Cross-site Scripting",
+        "CWE-89": "SQL",
+        "CWE-78": "OS Command",
+        "CWE-22": "Pathname",
+        "CWE-798": "Credentials",
+        "CWE-601": "Redirect",
+        "CWE-502": "Deserialization",
+        "CWE-611": "XML External Entity",
+    }
+    for cid, needle in anchors.items():
+        d = get(cid) or {}
+        check("anchor %s name matches MITRE" % cid, needle.lower() in (d.get("name") or "").lower(),
+              "got: %s" % (d.get("name") or "MISSING")[:70])
+
+    # rendering must actually contain the definition text, not just a link
+    for cid in ("CWE-79", "CWE-89"):
+        txt = render_text(cid)
+        check("render_text(%s) carries the name" % cid,
+              (get(cid) or {}).get("name", "zzz")[:20] in txt, "render output too thin")
+        h = render_html(cid)
+        check("render_html(%s) is a definition block" % cid,
+              "<div" in h and "MITRE" in h.upper(), "html render missing structure")
+
+    if verbose:
+        print("CWE catalog self-test")
+        print("  source : %s (%s)" % (cat.get("_source", "?"), cat.get("_fetched", "?")))
+        print("  entries: %d" % len(w))
+        for name, ok, detail in checks:
+            print("   %s %-42s %s" % ("PASS" if ok else "FAIL", name, detail))
+        print()
+        print("  %d/%d checks passed" % (len(checks) - len(failures), len(checks)))
+        if failures:
+            print("  FAILURES:")
+            for f in failures:
+                print("    - %s" % f)
+    return (not failures), checks
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--list", action="store_true")
+    ap.add_argument("--show", default=None)
+    ap.add_argument("--refresh", action="store_true")
+    ap.add_argument("--selftest", action="store_true")
+    a = ap.parse_args()
+    if a.refresh:
+        return 0 if refresh() else 1
+    if a.show:
+        print(render_text(a.show))
+        return 0
+    if a.selftest:
+        ok, _ = selftest()
+        return 0 if ok else 1
+    if a.list or not any([a.show, a.refresh, a.selftest]):
+        cat = load()
+        print("%s — %d weaknesses (%s)" % (cat.get("_source", "?"),
+                                           len(cat.get("weaknesses") or {}),
+                                           cat.get("_fetched", "?")))
+        for cid in all_ids():
+            d = get(cid)
+            print("  %-9s %s" % (cid, d.get("name", "")[:72]))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

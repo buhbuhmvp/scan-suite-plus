@@ -1,0 +1,24 @@
+services:
+  scansuiteplus:
+    build: .
+    image: scansuiteplus:latest
+    container_name: scansuiteplus
+    ports:
+      - "5000:5000"
+    volumes:
+      # evidence + logs survive container rebuilds
+      - scansuite-evidence:/data/Screenshots
+      - scansuite-logs:/data/logs
+      # mount a folder you want to scan for code/APK work (read-only is enough)
+      - ./samples:/samples:ro
+    environment:
+      HOST: 0.0.0.0
+      PORT: "5000"
+      SCANSUITE_NO_BROWSER: "1"
+      SCANSUITE_SHOTS: /data/Screenshots
+      CHROME_BIN: /usr/bin/chromium
+    restart: unless-stopped
+
+volumes:
+  scansuite-evidence:
+  scansuite-logs:

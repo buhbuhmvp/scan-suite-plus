@@ -1,0 +1,94 @@
+<!doctype html><html lang="en"><head>
+<!-- gc-theme -->
+<link rel="stylesheet" href="gc-theme.css">
+<meta charset="utf-8">
+<title>Missing baseline security headers — Scan Suite+ evidence</title><style>
+:root{--bg:#0b0f14;--card:#121821;--line:#2a3341;--fg:#e6edf3;--dim:#93a4b8;--acc:#00ff8c;
+--crit:#ff4d4d;--high:#ff8c42;--med:#ffd166;--low:#57d1ff;--mono:Consolas,Menlo,monospace}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:14px/1.6 -apple-system,Segoe UI,Roboto,sans-serif;margin:0;padding:26px}
+.wrap{max-width:1080px;margin:0 auto}
+h1{font-size:21px;margin:0 0 6px}
+h2{font-size:14px;text-transform:uppercase;letter-spacing:.6px;color:var(--acc);margin:26px 0 8px;
+border-bottom:1px solid var(--line);padding-bottom:6px}
+.meta{color:var(--dim);font-size:12.5px}
+.banner{background:#2a1d00;border:1px solid #f0a500;color:#ffd88a;padding:9px 13px;border-radius:8px;
+font-size:12px;margin:14px 0}
+.badges{margin:12px 0}
+.badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:11.5px;margin-right:6px;
+border:1px solid var(--line);color:var(--dim)}
+.badge.sev{color:#0b0f14;font-weight:700;border:0}
+.sev-CRITICAL{background:var(--crit)}.sev-HIGH{background:var(--high)}.sev-MEDIUM{background:var(--med)}
+.sev-LOW{background:var(--low)}.sev-INFO{background:var(--dim)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0}
+pre{background:#0d1117;border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;
+font:12.5px/1.5 var(--mono);white-space:pre-wrap;word-break:break-word;margin:8px 0 0}
+code{font-family:var(--mono);background:#0d1117;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:12.5px}
+mark{background:#7a1010;color:#fff;padding:0 2px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+ol,ul{padding-left:22px}
+img.shot{max-width:100%;border:1px solid var(--line);border-radius:8px;margin:8px 0}
+.two{display:flex;gap:12px;flex-wrap:wrap}.two>div{flex:1;min-width:300px}
+.bad-lbl{color:var(--crit);font-size:11px;text-transform:uppercase}
+.good-lbl{color:var(--acc);font-size:11px;text-transform:uppercase}
+.cwehead{font-size:14px;margin-bottom:2px}
+.cwemeta{color:var(--dim);font-size:11.5px;margin:4px 0}
+.cweext{color:var(--fg);opacity:.85;font-size:13px}
+.cwemit{color:var(--acc);font-size:11px;text-transform:uppercase;letter-spacing:.5px;margin-top:8px}
+.cwe-list{margin:0;padding-left:18px}
+.foot{margin-top:30px;color:#484f58;font-size:11.5px}
+</style></head><body><div class="wrap">
+<h1>Missing baseline security headers</h1>
+<div class="meta">Scan Suite+ evidence dossier · finding #2 · target <code>http://127.0.0.1:8138</code> · generated 2026-09-30 21:44:55</div>
+<div class="banner">Authorized testing only — run against systems you own or have written permission to test. Probes are benign markers; nothing here modifies the target or executes attacker code.</div>
+<div class="badges"><span class="badge sev sev-LOW">LOW</span><span class="badge">confidence: likely</span><span class="badge">CWE-693</span></div>
+
+<h2>1 · Summary</h2>
+<div class="box">Missing baseline security headers<br><br>Missing baseline security headers at <code>http://127.0.0.1:8138/</code></div>
+
+<h2>2 · Affected code — original text</h2>
+<div class="box"><div class="meta">Location: <code>http://127.0.0.1:8138/</code> · response headers — the response text around the probe</div><pre>Missing baseline security headers
+missing: strict-transport-security, content-security-policy, x-content-type-options, referrer-policy — affects 8 URL(s), e.g. http://127.0.0.1:8138/, http://127.0.0.1:8138/live, http://127.0.0.1:8138/sqli, http://127.0.0.1:8138/sqli_union
+CVSS - (-)
+CWE CWE-693</pre></div>
+
+<h2>3 · Exploit code (benign proof of concept)</h2>
+<div class="box"><div class="meta">What the probe sent — no live exploitation, just markers:</div>
+<pre>(benign probe — see the evidence section)</pre>
+<div class="meta" style="margin-top:12px">What an attacker would send instead:</div>
+<pre># No exploitation steps are generated for this class by the scanner.</pre>
+<div class="meta" style="margin-top:12px">Raw request:</div>
+<pre>GET http://127.0.0.1:8138/ HTTP/1.1
+Host: 127.0.0.1:8138
+User-Agent: ScanSuite+ (authorized probe)
+Accept: */*</pre>
+<div class="meta" style="margin-top:12px">Repeat it from a shell:</div>
+<pre>curl -sS -i http://127.0.0.1:8138/</pre></div>
+
+<h2>4 · How it was done</h2>
+<div class="box">Detected by the probe described in the evidence section; see the confidence field for whether an active test confirmed it or it is a static observation.</div>
+
+<h2>5 · How to repeat it</h2>
+<div class="box"><ol><li>Reproduce with the request shown below.</li><li>Compare against the baseline response.</li></ol></div>
+
+<h2>6 · What it does if exploited</h2>
+<div class="box">Assess from the severity rating below and the data the endpoint can reach.</div>
+
+<h2>7 · How to fix it</h2>
+<div class="box">Add HSTS, CSP, X-Content-Type-Options, Referrer-Policy, and frame-ancestors.</div>
+
+<h2>8 · Screenshots</h2>
+<div class="box"><div class="meta">No screenshot for this finding — either the scan ran with capture disabled, or headless Chrome was unavailable. The code and request above are the evidence.</div></div>
+
+<h2>9 · Scoring &amp; references</h2>
+<div class="box"><table><tr><th>Field</th><th>Value</th></tr><tr><td>Finding class</td><td>web_security_headers</td></tr><tr><td>Where</td><td>http://127.0.0.1:8138/ (response headers)</td></tr><tr><td>Severity</td><td>LOW</td></tr><tr><td>Confidence</td><td>likely</td></tr><tr><td>CWE</td><td>CWE-693 — https://cwe.mitre.org/data/definitions/693.html</td></tr><tr><td>CVSS v3.1</td><td>not scored</td></tr><tr><td>Attack path</td><td>—</td></tr><tr><td>Evidence</td><td>missing: strict-transport-security, content-security-policy, x-content-type-options, referrer-policy — affects 8 URL(s), e.g. http://127.0.0.1:8138/, http://127.0.0.1:8138/live, http://127.0.0.1:8138/sqli, http://127.0.0.1:8138/sqli_union</td></tr><tr><td>Note</td><td>—</td></tr></table></div>
+
+<h2>10 · CWE definition — what this weakness class actually is</h2>
+<div class="box"><div class="cwehead"><b>CWE-693</b> — Protection Mechanism Failure</div><div class="cwemeta">abstraction: Pillar · status: Draft</div><p>The product does not use or incorrectly uses a protection mechanism that provides sufficient defense against directed attacks against the product.</p><p class="cweext">This weakness covers three distinct situations. A &quot;missing&quot; protection mechanism occurs when the application does not define any mechanism against a certain class of attack. An &quot;insufficient&quot; protection mechanism might provide some defenses - for example, against the most common attacks - but it does not protect against everything that is intended. Finally, an &quot;ignored&quot; mechanism occurs when a mechanism is available and in active use within the product, but the developer has not applied it in some code path.</p><div class="cwemit">What MITRE says this causes if exploited</div><ul><li><b>Bypass Protection Mechanism</b></li></ul><div class="cwemeta">MITRE lists no specific mitigation for this class-level weakness.</div><div class="cwemeta"><a href="https://cwe.mitre.org/data/definitions/693.html" target="_blank">https://cwe.mitre.org/data/definitions/693.html</a></div></div>
+
+<div class="foot">Generated by Scan Suite+ · evidence is the scanner's own request/response, not a
+screen recording of a desktop · findings marked <em>likely</em> are static observations to confirm
+by hand.<br>Authorized testing only — run against systems you own or have written permission to test. Probes are benign markers; nothing here modifies the target or executes attacker code.</div>
+</div></body></html>

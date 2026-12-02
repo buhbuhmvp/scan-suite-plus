@@ -1,0 +1,24 @@
+{
+ "target": "http://127.0.0.1:8138",
+ "capture": "off",
+ "policy": "AUTHORIZED SCOPE ONLY. Proof of exposure is captured in MINIMIZED, REDACTED form: HackerOne's disclosure guidelines say a report should not include third-party PII, and many program policies forbid data exfiltration outright (e.g. 'do not exfiltrate any data under any circumstances' \u2014 USPS VDP). If you encounter live PII or credentials: stop testing that surface, report promptly, and keep only what proves the issue.",
+ "rows": [
+  {
+   "finding": "sqli",
+   "url": "http://127.0.0.1:8138/sqli_union?q=%27",
+   "capture": "off",
+   "exposures": [
+    {
+     "category": "db_error",
+     "severity": "MEDIUM",
+     "count": 1,
+     "is_pii": false,
+     "is_sensitive": false,
+     "capture": "off"
+    }
+   ],
+   "card": "C:\\Users\\voodo\\Desktop\\Scan Suite+\\Screenshots\\exposure\\02_sqli.png",
+   "advice": ""
+  }
+ ]
+}

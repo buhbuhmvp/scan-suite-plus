@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Validation proof #6 — API endpoint answered without credentials</title><style>body{background:#0b0f14;color:#e6edf3;font:13px/1.55 Consolas,monospace;
+margin:0;padding:20px}h1{font-size:17px;color:#00ff8c;margin:0 0 3px}
+h2{font-size:13px;color:#f0a500;margin:20px 0 6px;text-transform:uppercase;
+letter-spacing:.06em}.meta{color:#93a4b8;font-size:11.5px;margin-bottom:10px}
+.box{border:1px solid #2a3341;border-radius:8px;padding:10px 12px;background:#121821;
+margin:8px 0}pre{white-space:pre-wrap;word-break:break-all;margin:6px 0 0}
+.hit{border-color:#f85149}mark{background:#7a1010;color:#fff;padding:0 2px}
+.ok{border-color:#00ff8c}.tag{display:inline-block;border:1px solid #00ff8c;color:#00ff8c;
+border-radius:20px;padding:1px 9px;font-size:10.5px}
+.bad{display:inline-block;border:1px solid #f85149;color:#f85149;border-radius:20px;
+padding:1px 9px;font-size:10.5px}table{border-collapse:collapse;width:100%}
+th,td{border:1px solid #2a3341;padding:5px 8px;text-align:left;font-size:12px}
+th{color:#93a4b8;font-weight:600}</style>  <meta name="description" content="Validation proof #6 — API endpoint answered without credentials 🛡 Proof of validation — #6 API endpoint answered without credentials Generated 2026-09-13…">
+  <meta property="og:description" content="Validation proof #6 — API endpoint answered without credentials 🛡 Proof of validation — #6 API endpoint answered without credentials Generated 2026-09-13…">
+  <meta name="twitter:card" content="summary">
+  <meta property="og:title" content="Validation proof #6 — API endpoint answered without credentials">
+  <meta name="robots" content="index,follow">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "headline": "Validation proof #6 — API endpoint answered without credentials", "description": "Validation proof #6 — API endpoint answered without credentials 🛡 Proof of validation — #6 API endpoint answered without credentials Generated 2026-09-13…", "inLanguage": "en"}</script>
+</head><body>
+<h1>&#128737; Proof of validation — #6 API endpoint answered without credentials</h1>
+<div class="meta">Generated 2026-09-13 09:39:37 by Scan Suite+ &#183; authorized testing only</div>
+<table><tr><th>Target</th><td>http://127.0.0.1:8138/xss?name=test</td></tr><tr><th>Affected URL</th><td>http://127.0.0.1:8138/xss?name=test/v1</td></tr><tr><th>Weakness</th><td>CWE-306 — Missing Authentication for Critical Function</td></tr><tr><th>Severity</th><td>HIGH / CVSS 8.2 HIGH</td></tr><tr><th>Scanner confidence</th><td>likely</td></tr><tr><th>Validator verdict</th><td><span class="bad">NOT REPRODUCED</span> marker &#x27;response&#x27; is not present in the response (verbatim marker check, HTTP 200) — treat as a scanner candidate, not a confirmed issue</td></tr></table>
+
+<h2>1 &#183; Exploit / validation code</h2>
+<div class="box"><b>Payload sent (benign marker)</b><pre>(no parameter payload — header/behaviour finding)</pre></div>
+<div class="box"><b>Reproduce with curl</b><pre>curl -s -i &#x27;http://127.0.0.1:8138/xss?name=test/v1&#x27;</pre></div>
+<div class="box"><b>Manual step</b> [&#x27;Reproduce with the request shown below.&#x27;, &#x27;Compare against the baseline response.&#x27;]</div>
+
+<h2>2 &#183; Response evidence</h2>
+<div class="box"><b>Response from the affected endpoint</b> — HTTP 200, 1829 bytes<pre>…cal vulnerable-app lab - &lt;a href=&#x27;/&#x27;&gt;challenges&lt;/a&gt;&lt;/p&gt;&lt;div class=&#x27;card bad&#x27;&gt;&lt;b&gt;Reflected XSS - raw echo&lt;/b&gt;&lt;h2&gt;Hello, test/v1&lt;/h2&gt;&lt;form method=&#x27;get&#x27; action=&#x27;/xss&#x27;&gt;&lt;input name=&#x27;name&#x27; placeholder=&#x27;your name&#x27;&gt;&lt;button&gt;Say hello&lt;/button&gt;&lt;/form&gt;&lt;div class=&#x27;tip&#x27;&gt;Try the URL: &lt;code&gt;/xss?name=&amp;lt;script&amp;gt;alert(document.cookie)&amp;lt;/script&amp;gt;&lt;/code&gt;&lt;br&gt;Your browser executes it because the server sent it back as live HTML, not text.&lt;/div&gt;&lt;/div&gt;&lt;p class=&#x27;foot&#x27;&gt;Binds to 127.0.0.1 only. Learn here, not on the internet. No real targets, ever.&lt;/p&gt;&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;</pre></div>
+<div class="box"><b>Response from the _fixed endpoint (same probe)</b> — HTTP 200, 1801 bytes<pre>&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&#x27;utf-8&#x27;&gt;&lt;title&gt;VulnLab - XSS #1 - fixed&lt;/title&gt;[…style removed…]&lt;/head&gt;&lt;body&gt;&lt;div class=&#x27;wrap&#x27;&gt;&lt;h1&gt;VulnLab&lt;/h1&gt;&lt;p style=&#x27;color:#6b7f92&#x27;&gt;local vulnerable-app lab - &lt;a href=&#x27;/&#x27;&gt;challenges&lt;/a&gt;&lt;/p&gt;&lt;div class=&#x27;card good&#x27;&gt;&lt;b&gt;Reflected XSS - escaped&lt;/b&gt;&lt;h2&gt;Hello, test/v1&lt;/h2&gt;&lt;form method=&#x27;get&#x27; action=&#x27;/xss_fixed&#x27;&gt;&lt;input name=&#x27;name&#x27; placeholder=&#x27;your name&#x27;&gt;&lt;button&gt;Say hello&lt;/button&gt;&lt;/form&gt;&lt;div class=&#x27;tip&#x27;&gt;Same input now passes through &lt;code&gt;html.escape()&lt;/code&gt; - it renders as text, never executes. Compare the page source of /xss vs /xss_fixed.&lt;/div&gt;&lt;/div&gt;&lt;p class=&#x27;foot&#x27;&gt;Binds to 127.0.0.1 only. Learn here, not on the internet. No real targets, ever.&lt;/p&gt;&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;</pre></div>
+
+<h2>3 &#183; Verdict</h2>
+<div class="box hit"><span class="bad">NOT REPRODUCED</span>
+<div class="meta">marker &#x27;response&#x27; is not present in the response (verbatim marker check, HTTP 200) — treat as a scanner candidate, not a confirmed issue</div></div>
+
+<h2>4 &#183; How to re-validate</h2>
+<div class="box"><pre>python validation.py --target http://127.0.0.1:8138/xss?name=test --findings findings.json
+# or, by hand:
+curl -s -i &#x27;http://127.0.0.1:8138/xss?name=test/v1&#x27;</pre></div>
+
+<div class="meta">Payloads are benign markers: they reveal whether input is handled unsafely.
+No exploitation, no modification, no data extraction was performed.</div>
+</body></html>

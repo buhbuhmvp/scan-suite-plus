@@ -1,0 +1,59 @@
+========================================================================
+HACKERONE TRIAGE FORM — finding #58
+scanner confidence: likely   submit-ready: NOT YET
+========================================================================
+
+--- Title ---
+Missing Authentication for Critical Function on 127.0.0.1:8138
+
+--- Weakness ---
+CWE-306 — Missing Authentication for Critical Function
+
+--- Severity ---
+High (CVSS 8.2 falls in the High band)
+
+--- CVSS v3.1 ---
+8.2 HIGH CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:L/A:N
+
+--- Affected asset / endpoint ---
+http://127.0.0.1:8138/xss?name=test/api/files
+
+--- Description ---
+API endpoint answered without credentials
+
+Detection: Detected by the probe described in the evidence section; see the confidence field for whether an active test confirmed it or it is a static observation.
+
+--- Steps To Reproduce ---
+1. Open the affected asset: `http://127.0.0.1:8138/xss?name=test/api/files`
+2. Observe the response described in the Proof of Concept.
+3. Repeat with the same request to confirm it is stable (a one-off is not a finding).
+4. Reproduce with the request shown below.
+5. Compare against the baseline response.
+
+--- Proof of Concept ---
+```http
+GET http://127.0.0.1:8138/xss?name=test/api/files HTTP/1.1
+Host: 127.0.0.1:8138
+User-Agent: (your client)
+```
+
+Observed: content returned without credentials (1836 bytes)
+
+--- Impact ---
+Assess from the severity rating below and the data the endpoint can reach.
+
+--- Remediation ---
+Require authentication on every data endpoint; deny by default.
+
+--- References ---
+https://cwe.mitre.org/data/definitions/306.html · https://owasp.org/www-project-top-ten/
+
+--- Attachments (attach these to the report) ---
+
+  Evidence dossier (HTML)                        C:\Users\voodo\Desktop\Scan Suite+\Screenshots\dossiers\58_api_unauth.html (9 KB)
+  Full-scan video (proof of verification)        C:\Users\voodo\Desktop\Scan Suite+\Screenshots\video\scan_20260913_0939.mp4 (442 KB)
+  Exploit-code HTML captured by the scan         C:\Users\voodo\Desktop\Scan Suite+\Screenshots\video\20260913_0939_exploits.html (2 KB)
+
+!! Confidence is 'likely' — a static observation. Confirm it by hand before submitting; do not send unverified findings.
+
+AUTHORIZED SCOPE ONLY — submit only for targets covered by the program's policy and only after you have reproduced the issue yourself. Never submit a scanner guess.

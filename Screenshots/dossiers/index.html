@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Scan Suite+ — evidence index</title>
+<style>
+body{background:#0b0f14;color:#e6edf3;font:14px/1.6 -apple-system,Segoe UI,Roboto,sans-serif;margin:0;padding:26px}
+.wrap{max-width:1150px;margin:0 auto}
+h1{font-size:21px;margin:0 0 4px}h2{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:#00ff8c;margin:24px 0 8px;border-bottom:1px solid #2a3341;padding-bottom:6px}
+.meta{color:#93a4b8;font-size:12.5px}
+.banner{background:#2a1d00;border:1px solid #f0a500;color:#ffd88a;padding:9px 13px;border-radius:8px;font-size:12px;margin:14px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid #2a3341;vertical-align:top}
+th{color:#93a4b8;font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+tr:hover td{background:#121821}
+a{color:#57d1ff;text-decoration:none}a:hover{text-decoration:underline}
+.sev{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700;color:#0b0f14}
+.CRITICAL{background:#ff4d4d}.HIGH{background:#ff8c42}.MEDIUM{background:#ffd166}.LOW{background:#57d1ff}.INFO{background:#93a4b8}
+.cards{display:flex;gap:12px;flex-wrap:wrap}
+.card{background:#121821;border:1px solid #2a3341;border-radius:10px;padding:12px 16px;min-width:120px}
+.k{color:#93a4b8;font-size:11px;text-transform:uppercase;letter-spacing:.4px}.v{font-size:22px;font-weight:600;margin-top:2px}
+.foot{margin-top:30px;color:#484f58;font-size:11.5px}
+code{font-family:Consolas,monospace;background:#0d1117;border:1px solid #2a3341;border-radius:4px;padding:1px 5px;font-size:12px}
+</style></head><body><div class="wrap">
+<h1>Scan Suite+ — evidence index</h1>
+<div class="meta">Target <code>http://127.0.0.1:8138</code> · generated 2026-09-30 21:44:55 · 2 finding(s) with a dossier</div>
+<div class="banner">Authorized testing only — run against systems you own or have written permission to test. Probes are benign markers; nothing here modifies the target or executes attacker code.</div>
+<div class="cards"><div class="card"><div class="k">HIGH</div><div class="v">1</div></div><div class="card"><div class="k">LOW</div><div class="v">1</div></div><div class="card"><div class="k">total</div><div class="v">2</div></div></div>
+<h2>Findings</h2>
+<table><tr><th>#</th><th>Severity</th><th>Class</th><th>Where</th><th>Confidence</th><th>CVSS</th><th>Dossier</th></tr>
+<tr><td>1</td><td><span class='sev HIGH'>HIGH</span></td><td>xss</td><td><code>http://127.0.0.1:8138/xss?name=ssapwa8v%3C%22%27%3E</code></td><td>verified</td><td>6.1</td><td><a href="01_xss.html">open dossier</a></td></tr><tr><td>2</td><td><span class='sev LOW'>LOW</span></td><td>web_security_headers</td><td><code>http://127.0.0.1:8138/</code></td><td>likely</td><td>—</td><td><a href="02_web_security_headers.html">open dossier</a></td></tr></table>
+<h2>Full summary</h2>
+<div class="meta">2 finding(s): HIGH 1, LOW 1. Class guidance, reproduction steps, impact and remediation for each are in the linked dossier.</div>
+<div class="foot">Each dossier contains: affected code in original text, exploit code, how it was
+done, how to repeat it, what it does if exploited, how to fix it, screenshots and scoring.<br>Authorized testing only — run against systems you own or have written permission to test. Probes are benign markers; nothing here modifies the target or executes attacker code.</div>
+</div></body></html>

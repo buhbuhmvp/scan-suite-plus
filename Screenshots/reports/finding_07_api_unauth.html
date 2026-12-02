@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><title>API endpoint answered without credentials</title>
+<style>
+body{background:#0b0f14;color:#e6edf3;font:14px/1.6 Consolas,monospace;margin:0;padding:34px}
+h1{font-size:20px;color:#00ff8c;margin:0 0 6px}h2{font-size:13px;color:#f0a500;margin:20px 0 6px;
+text-transform:uppercase;letter-spacing:.06em}.meta{color:#93a4b8;font-size:12px}
+pre{background:#121821;border-left:3px solid #2a3341;padding:10px 12px;overflow-x:auto;
+white-space:pre-wrap;color:#c9d6e4;font-size:12.5px}.pol{border-left:3px solid #f0a500;
+padding:8px 12px;background:#121821;color:#c9d6e4;font-size:12px;margin-top:18px}
+.badge{display:inline-block;border:1px solid #00ff8c;color:#00ff8c;border-radius:14px;
+padding:2px 10px;font-size:12px;margin-right:6px}a{color:#58a6ff}
+</style></head><body>
+<h1>API endpoint answered without credentials</h1>
+<div class="meta">target http://127.0.0.1:8138/xss?name=test &#183; finding 7 of 88 &#183; generated 2026-09-13 09:40</div>
+<div style="margin-top:10px"><span class="badge">HIGH</span><span class="badge">likely</span></div>
+<pre># API endpoint answered without credentials
+
+**Target:** `http://127.0.0.1:8138/xss?name=test`  
+**Severity:** HIGH · **Confidence:** likely · **Finding 7 of 88**  
+**Generated:** 2026-09-13 09:40 (Scan Suite+ — individual report)
+
+### 7. [HIGH] API endpoint answered without credentials
+- Confidence: **likely**
+- Where: `http://127.0.0.1:8138/xss?name=test/v1` (response)
+- CVSS v3.1: **8.2 HIGH**  (`CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:L/A:N`)
+- Attack path: Read/write data without credentials
+- CWE: CWE-306 (https://cwe.mitre.org/data/definitions/306.html)
+- Evidence: `content returned without credentials (1829 bytes)`
+- Fix: Require authentication on every data endpoint; deny by default.
+
+
+
+## How to read these findings
+
+- **Confidence** tells you how much trust the finding deserves:
+  - **verified** — an active test confirmed it (a raw reflection, an induced
+    database error, our own command marker returned, real file content, a
+    header we could observe). These are the ones worth your time.
+  - **likely** — a static observation from the response or page source (a
+    missing header, a third-party script, a verbose banner).
+- Findings below those two levels are **dropped before they reach this report**:
+  escaped reflections, database errors that already exist without our payload,
+  pages that merely return HTTP 200, and login pages answering on a data path.
+- False positives are actively suppressed rather than left for you to filter:
+  every response is compared against a baseline of what the server says to
+  random paths, repeated issues are aggregated, and duplicated page content is
+  reported once.
+- Nothing here executes code, exploits anything, or modifies the target; the
+  scans are read-only probes with benign payloads.
+- An APK or code finding of "malware indicator" means **a pattern matched** — it
+  is never a verdict that a file is malware. Behavioural confirmation requires a
+  sandbox.
+
+
+## Evidence
+
+This finding's capture card, dossier, validation proof and HackerOne case file are in the `Screenshots` folder beside the app.
+</pre>
+<div class="pol"><b>Authorized scope only.</b> A finding is an indicator: reproduce it by hand
+before reporting it. Evidence, validation proofs and the HackerOne case file for this finding
+are beside this report in the <code>Screenshots</code> folder.</div>
+</body></html>

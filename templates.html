@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- gc-theme -->
+<link rel="stylesheet" href="gc-theme.css">
+
+    <meta charset="UTF-8">
+    <title>Scan Suite+ — local scanner</title>
+    <style>
+        body {
+            background-color: white;
+            color: black;
+            font-family: monospace;
+            padding: 40px;
+            max-width: 800px;
+            margin: auto;
+        }
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+        input[type="text"] {
+            width: 70%;
+            padding: 12px;
+            font-family: monospace;
+            font-size: 1rem;
+            border: 2px solid black;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .task-row {
+            margin: 10px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .task-row input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: red;
+        }
+        .btn {
+            background: red;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-family: monospace;
+            cursor: pointer;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+        .btn:hover {
+            background: darkred;
+        }
+        #results {
+            margin-top: 40px;
+            white-space: pre-wrap;
+            font-family: monospace;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 5px;
+            text-align: center;
+            max-width: 500px;
+        }
+    </style>
+
+
+
+
+
+<script>window.THEME_KIT_BASE="theme-kit";</script>
+
+
+<script>window.THEME_KIT_BASE="theme-kit";</script>
+
+
+<script>window.THEME_KIT_BASE="theme-kit";</script>
+
+
+<script>window.THEME_KIT_BASE="theme-kit";</script>
+
+<link rel="stylesheet" href="theme-kit/theme-kit.css?v=f8af1fb936">
+<script>window.THEME_KIT_BASE="theme-kit";</script>
+<script src="theme-kit/theme-kit.js?v=f8af1fb936"></script>
+  <meta name="description" content="Saved in the Screenshots folder beside the app (open index.html there for a…">
+  <meta property="og:description" content="Saved in the Screenshots folder beside the app (open index.html there for a…">
+  <meta name="twitter:card" content="summary">
+  <meta property="og:title" content="Scan Suite+ — local scanner">
+  <meta name="robots" content="index,follow">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "headline": "Scan Suite+ — local scanner", "description": "Saved in the Screenshots folder beside the app (open index.html there for a…", "inLanguage": "en"}</script>
+</head>
+<body>
+    <h1>🔍 Scan Suite+ — local scanner</h1>
+    <p>Enter a target URL to scan for vulnerabilities.</p>
+    <input type="text" id="target" placeholder="https://example.com">
+
+    <div class="task-row"><input type="checkbox" id="task-xss" checked> XSS</div>
+    <div class="task-row"><input type="checkbox" id="task-sqli" checked> SQLi</div>
+    <div class="task-row"><input type="checkbox" id="task-cmd" checked> CMD Injection</div>
+    <div class="task-row"><input type="checkbox" id="task-ttsi" checked> TTSI</div>
+    <div class="task-row"><input type="checkbox" id="task-subdirs" checked> Subdirectories</div>
+
+    <br>
+    <button class="btn" onclick="startScan()">⚡ START SCAN</button>
+
+    <h2>Results</h2>
+    <div id="results"></div>
+
+    <!-- Modal -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <h3 id="modal-title"></h3>
+            <div id="modal-image"></div>
+            <p id="modal-text"></p>
+            <button onclick="closeModal()">Close</button>
+        </div>
+    </div>
+
+    <script>
+        async function startScan() {
+            const target = document.getElementById('target').value;
+            if (!target) {
+                showModal("Step 1", "Please enter a target URL.", "https://example.com");
+                return;
+            }
+
+            const tasks = [];
+            if (document.getElementById('task-xss').checked) tasks.push('xss');
+            if (document.getElementById('task-sqli').checked) tasks.push('sqli');
+            if (document.getElementById('task-cmd').checked) tasks.push('cmd_injection');
+            if (document.getElementById('task-ttsi').checked) tasks.push('ttsi');
+            if (document.getElementById('task-subdirs').checked) tasks.push('subdirs');
+
+            document.getElementById('results').innerHTML = "Scanning...";
+
+            const res = await fetch('/api/start', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ target, tasks })
+            });
+            const data = await res.json();
+            document.getElementById('results').innerHTML = data.report;
+
+            // evidence screenshots — what the scan saw (saved beside the app)
+            const shots = data.screenshots || [];
+            const box = document.createElement('div');
+            let shotsHtml = '<h3>📸 Evidence captures' + (shots.length ? ' (' + shots.length + ')' : '') + '</h3>';
+            if (shots.length) {
+                shotsHtml += shots.map(s => s.toLowerCase().endsWith('.png')
+                    ? '<figure style="display:inline-block;margin:8px;vertical-align:top"><img src="/screenshots/' + encodeURIComponent(s) +
+                      '" style="width:330px;border:1px solid #333;border-radius:6px"><figcaption style="font-size:11px">' + s + '</figcaption></figure>'
+                    : '<div>HTML evidence: <a href="/screenshots/' + encodeURIComponent(s) + '" target="_blank">' + s + '</a></div>'
+                ).join('');
+                shotsHtml += '<p style="font-size:11px">Saved in the <b>Screenshots</b> folder beside the app (open index.html there for a gallery).</p>';
+            } else {
+                shotsHtml += '<p style="font-size:12px">No hits to capture on this scan.</p>';
+            }
+            box.innerHTML = shotsHtml;
+            document.getElementById('results').appendChild(box);
+        }
+
+        function showModal(title, image, text) {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-image').innerHTML = image;
+            document.getElementById('modal-text').innerText = text;
+            document.getElementById('modal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+        }
+
+        // Open step 1 modal on load
+        showModal("Step 1", "<svg xmlns='http://www.w3.org/2000/svg' width='600' height='300'><rect x='10' y='20' width='580' height='260' fill='white' stroke='black'/><text x='50' y='80' font-family='monospace' font-size='18'>Target: [insert_url_here]</text><rect x='50' y='120' width='500' height='40' rx='5' fill='lightblue'/><text x='60' y='145' font-family='monospace' font-size='14'>Paste the website you want to scan.</text></svg>", "In the top input box, type the full URL of the website you want to scan. Click 'Start Scan' when ready.");
+    </script>
+</body>
+</html>

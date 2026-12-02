@@ -1,0 +1,288 @@
+#!/usr/bin/env python3
+"""exposure.py — evidence of EXPOSED DATA, with a scope-compliance toggle.
+
+What a bug-bounty triage actually needs is proof that data is reachable, not the data. The
+public rules are explicit, and this module is built to satisfy them rather than to look
+impressive:
+
+  * HackerOne Vulnerability Disclosure Guidelines — a report "should include a detailed
+    description of your discovery with clear, concise reproducible steps or a working
+    proof-of-concept, **but should not include third-party PII**."
+  * HackerOne FAQ (reporting a vuln that exposes PII) — not a violation, "**However, PII
+    must be handled extremely carefully.**"
+  * Individual program policies are stricter and supersede everything: GSA — "Only use
+    exploits to the extent necessary to confirm a vulnerability... **do not exfiltrate
+    data**"; USPS — "**You do not exfiltrate any data under any circumstances.**"
+
+So there are two modes, and the DEFAULT IS THE SAFE ONE:
+
+    capture OFF (default)  categories and counts only — "3 email addresses exposed",
+                           no values, no snippets, nothing to leak
+    capture ON             the same, PLUS a MASKED proof per match: a masked preview,
+                           the value's length, and a SHA-256 prefix. Never a full value.
+
+Even in ON mode this module will not write a complete secret, token, password or personal
+record. A masked sample plus a hash is enough to prove reachability and to let the program
+verify it later, and it is what keeps a report inside policy. If you need more than that,
+the answer is not a bigger dump — it is the program telling you their preferred proof.
+
+A user toggle turns capture off entirely (UI checkbox / `capture_data` API flag /
+SCANSUITE_CAPTURE_DATA), and every artifact carries the mode it was produced under, so a
+report can never be mistaken for something it is not.
+"""
+import hashlib
+import json
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+POLICY = ("AUTHORIZED SCOPE ONLY. Proof of exposure is captured in MINIMIZED, REDACTED form: "
+          "HackerOne's disclosure guidelines say a report should not include third-party PII, "
+          "and many program policies forbid data exfiltration outright (e.g. 'do not "
+          "exfiltrate any data under any circumstances' — USPS VDP). If you encounter live "
+          "PII or credentials: stop testing that surface, report promptly, and keep only "
+          "what proves the issue.")
+
+# What we look for. Ordered so the most sensitive are reported first.
+CATEGORIES = [
+    ("private_key", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |PGP )?PRIVATE KEY-----"), "CRITICAL"),
+    ("credential_pair", re.compile(r"(?i)(?:password|passwd|pwd)\s*[:=]\s*[\"']?([^\s\"'<>]{6,})"), "CRITICAL"),
+    ("api_key", re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{12,}\b"), "CRITICAL"),
+    ("jwt", re.compile(r"\beyJ[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{5,}"), "CRITICAL"),
+    ("generic_secret", re.compile(r"(?i)\b(?:api[_-]?key|secret|token|bearer)\b\s*[:=]\s*[\"']?([A-Za-z0-9_\-\.]{16,})"), "HIGH"),
+    ("session_id", re.compile(r"(?i)\b(?:PHPSESSID|JSESSIONID|connect\.sid)\s*=\s*([A-Za-z0-9_\-]{10,})"), "HIGH"),
+    ("db_error", re.compile(r"(?i)(?:SQL syntax|mysql_fetch|pg_query|ORA-\d{5}|sqlite3\.\w+Error|"
+                            r"unrecognized token|no such (?:table|column|function)|"
+                            r"syntax error at or near|SQLSTATE|"
+                            r"System\.Data\.SqlClient|stack trace|Traceback \(most recent)"), "MEDIUM"),
+    ("credit_card", re.compile(r"\b(?:4\d{3}|5[1-5]\d{2}|3[47]\d{2}|6(?:011|5\d{2}))"
+                               r"(?:[ -]?\d{4}){2,3}\b"), "CRITICAL"),
+    ("ssn", re.compile(r"\b\d{3}-\d{2}-\d{4}\b"), "CRITICAL"),
+    ("email", re.compile(r"\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b"), "HIGH"),
+    ("phone", re.compile(r"\b(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}\b"), "MEDIUM"),
+    ("internal_ip", re.compile(r"\b(?:10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])|192\.168)\.\d{1,3}\.\d{1,3}\b"), "LOW"),
+]
+# Categories that make this a "stop and report now" situation rather than a curiosity.
+PII = {"credit_card", "ssn", "email", "phone"}
+SENSITIVE = PII | {"private_key", "credential_pair", "api_key", "jwt", "generic_secret",
+                   "session_id"}
+
+
+def enabled(flag=None):
+    """Is data capture on? Explicit flag > environment > OFF.
+
+    Default OFF is deliberate: the safe mode has to be the one you get by not thinking
+    about it, because that is the mode a scan will actually run in.
+    """
+    if flag is not None:
+        return bool(flag)
+    env = str(os.environ.get("SCANSUITE_CAPTURE_DATA", "")).strip().lower()
+    return env in ("1", "true", "yes", "on")
+
+
+def mask(value, keep=4):
+    """A preview that identifies the value without being the value.
+
+    `sk_live_9f2b...c41d (32 chars, sha256 9c1f2a3b)` — enough to prove reachability and
+    to let the program match it against their own systems; not enough to use it.
+    """
+    v = str(value or "")
+    if not v:
+        return "(empty)"
+    if len(v) <= keep * 2:
+        return "%s* (%d chars, sha256 %s)" % (v[:1], len(v), _sha(v))
+    return "%s...%s (%d chars, sha256 %s)" % (v[:keep], v[-keep:], len(v), _sha(v))
+
+
+def _sha(v):
+    return hashlib.sha256(str(v).encode("utf-8", "replace")).hexdigest()[:12]
+
+
+def find_exposures(body, capture=None):
+    """Categories present in a response, with proof only when capture is enabled."""
+    on = enabled(capture)
+    out = []
+    text = body or ""
+    for name, rx, sev in CATEGORIES:
+        hits = list(rx.finditer(text))
+        if not hits:
+            continue
+        row = {"category": name, "severity": sev, "count": len(hits),
+               "is_pii": name in PII, "is_sensitive": name in SENSITIVE,
+               "capture": "on" if on else "off"}
+        if on:
+            # one masked proof per category is enough to demonstrate reachability
+            samples = []
+            for m in hits[:2]:
+                val = m.group(1) if (m.groups() and m.group(1)) else m.group(0)
+                samples.append({"masked": mask(val),
+                                "length": len(val),
+                                "sha256_12": _sha(val),
+                                "context": _context(text, m.start(), m.end())})
+            row["proof"] = samples
+        out.append(row)
+    order = {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "LOW": 3}
+    return sorted(out, key=lambda r: order.get(r["severity"], 9))
+
+
+def _context(text, start, end, pad=40):
+    """Surrounding text with any OTHER sensitive value removed — context is useful, a
+    neighbour's token is not."""
+    snippet = text[max(0, start - pad):min(len(text), end + pad)]
+    snippet = re.sub(r"\s+", " ", snippet).strip()
+    for name, rx, _sev in CATEGORIES:
+        snippet = rx.sub(lambda m: mask(m.group(1) if (m.groups() and m.group(1)) else m.group(0)),
+                         snippet)
+    return snippet[:220]
+
+
+def scrub(text, capture=None):
+    """Mask every sensitive value ANYWHERE in a document before it is written.
+
+    The toggle has to hold at the WRITE BOUNDARY, not just inside the exposure section. The
+    section itself was already minimized, but a finding's `evidence` field can carry a raw
+    response excerpt (the scanner records what it saw), so with capture OFF a case file
+    could still contain live personal data — which is precisely the outcome the toggle is
+    supposed to prevent. Here, every category match anywhere in the text becomes either
+    masked proof (capture on) or a counted label (capture off).
+    """
+    on = enabled(capture)
+    out = text or ""
+
+    def _sub(m, name=None, on=on):
+        val = m.group(1) if (m.groups() and m.group(1)) else m.group(0)
+        return mask(val) if on else "[%s REDACTED - capture off]" % name
+
+    for name, rx, _sev in CATEGORIES:
+        out = rx.sub(lambda m, name=name: _sub(m, name), out)
+    return out
+
+
+def summarise(exposures, capture=None):
+    """One line per category for a log or a report heading."""
+    if not exposures:
+        return "no exposed data patterns detected"
+    bits = []
+    for e in exposures:
+        bits.append("%s: %d%s" % (e["category"], e["count"],
+                                  " (PII — handle carefully)" if e["is_pii"] else ""))
+    return " | ".join(bits)
+
+
+def stop_advice(exposures):
+    """The honest next step when live personal data is reachable."""
+    pii = [e["category"] for e in exposures if e["is_pii"]]
+    if not pii:
+        return ""
+    return ("STOP TESTING THIS SURFACE: live %s is reachable. Capture only what proves the "
+            "issue, do not enumerate further, and report promptly — HackerOne's guidelines "
+            "say a report should not include third-party PII."
+            % ", ".join(sorted(set(pii))))
+
+
+def card_html(f, target, idx, exposures, capture):
+    """A 'data exposed' evidence card: categories, counts, and masked proof only."""
+    rows = []
+    for e in exposures:
+        proof = ""
+        if e.get("proof"):
+            proof = "".join("<div class='pr'><b>%s</b><div class='ctx'>%s</div></div>"
+                            % (p["masked"], p["context"].replace("<", "&lt;")[:190])
+                            for p in e["proof"])
+        rows.append(
+            "<tr><td><b>%s</b>%s</td><td>%s</td><td>%d</td><td>%s</td></tr>"
+            % (e["category"], " <span class='pii'>PII</span>" if e["is_pii"] else "",
+               e["severity"], e["count"], proof or "<i>capture off — categories only</i>"))
+    mode = ("CAPTURE ON — masked proof" if capture else
+            "CAPTURE OFF — categories and counts only")
+    advice = stop_advice(exposures)
+    return """<!doctype html><html><head><meta charset="utf-8"><style>
+body{background:#0b0f14;color:#e6edf3;font:14px/1.55 Consolas,monospace;margin:0;padding:30px}
+h1{font-size:22px;color:#00ff8c;margin:0 0 4px}h2{font-size:13px;color:#f0a500;margin:16px 0 6px;
+text-transform:uppercase;letter-spacing:.06em}.meta{color:#93a4b8;font-size:12px}
+table{width:100%%;border-collapse:collapse;margin-top:8px}th,td{border:1px solid #2a3341;
+padding:8px;text-align:left;vertical-align:top;font-size:13px}th{background:#121821;color:#f0a500}
+.pr{margin:2px 0}.ctx{color:#93a4b8;font-size:12px}.pii{color:#f85149;border:1px solid #f85149;
+border-radius:10px;padding:0 6px;font-size:11px}.pol{border-left:3px solid #f0a500;padding:8px 12px;
+background:#121821;color:#c9d6e4;font-size:12px;margin-top:14px}.mode{display:inline-block;
+border:1px solid #00ff8c;color:#00ff8c;border-radius:14px;padding:2px 10px;font-size:12px}
+.warn{border-left:3px solid #f85149;padding:8px 12px;background:#1a1014;color:#ffb4ae;font-size:12px;
+margin-top:10px}</style></head><body>
+<h1>Data exposure evidence</h1>
+<div class="meta">target %s &#183; finding %d %s &#183; %s</div>
+<div style="margin-top:8px"><span class="mode">%s</span></div>
+<h2>What is reachable</h2>
+<table><tr><th>category</th><th>severity</th><th>matches</th><th>proof</th></tr>%s</table>
+%s
+<div class="pol"><b>Policy:</b> %s</div>
+</body></html>""" % (target, idx, f.get("key") or "", f.get("url") or "",
+                     mode, "".join(rows),
+                     ("<div class='warn'>%s</div>" % advice) if advice else "", POLICY)
+
+
+def selftest(emit=print):
+    """Prove the safety property: OFF leaks nothing, ON never shows a full value."""
+    ok = bad = 0
+    sample = ("user=admin password=hunter2SuperSecret email=alice.smith@example.com "
+              "AKIAIOSFODNN7EXAMPLE card=4111111111111111 ssn=123-45-6789 "
+              "PHPSESSID=abc123def456ghi789")
+
+    def chk(name, good, detail=""):
+        nonlocal ok, bad
+        emit("   %-4s %-52s %s" % ("PASS" if good else "FAIL", name, str(detail)[:60]))
+        ok, bad = (ok + 1, bad) if good else (ok, bad + 1)
+
+    off = find_exposures(sample, capture=False)
+    on = find_exposures(sample, capture=True)
+    blob_off = json.dumps(off)
+    blob_on = json.dumps(on)
+
+    chk("capture OFF finds categories", len(off) >= 5, "%d categories" % len(off))
+    chk("capture OFF stores NO values",
+        not any(v in blob_off for v in ("hunter2SuperSecret", "alice.smith@example.com",
+                                        "AKIAIOSFODNN7EXAMPLE", "4111111111111111",
+                                        "123-45-6789", "abc123def456ghi789")))
+    chk("capture OFF has no proof field", all("proof" not in e for e in off))
+    chk("capture ON adds masked proof", any(e.get("proof") for e in on))
+    chk("capture ON still stores NO full secret",
+        not any(v in blob_on for v in ("hunter2SuperSecret", "AKIAIOSFODNN7EXAMPLE",
+                                       "4111111111111111", "123-45-6789")))
+    chk("mask keeps a preview + hash",
+        all("sha256" in p["masked"] for e in on for p in e.get("proof") or []))
+    chk("PII categories flagged", any(e["is_pii"] for e in on))
+    chk("PII triggers stop advice", bool(stop_advice(on)))
+    chk("clean body yields nothing",
+        find_exposures("<html>hello world</html>", capture=True) == [])
+    # The evidence CARD is rendered by this module too. Its CSS once contained a literal %
+    # inside a %-formatted string, so building the card raised and every scan silently
+    # shipped without a card — a production-only bug, because nothing here built the card.
+    f = {"key": "sqli", "sev": "HIGH", "title": "SQL injection", "path": "/sqli",
+         "url": "http://127.0.0.1/x?q=1", "cvss": 8.1, "cwe": "CWE-89"}
+    try:
+        card_on = card_html(f, "http://127.0.0.1", 1, on, True)
+        card_off = card_html(f, "http://127.0.0.1", 1, off, False)
+        chk("evidence card renders (capture on)", len(card_on) > 800, "%d bytes" % len(card_on))
+        chk("evidence card renders (capture off)",
+            len(card_off) > 800, "%d bytes" % len(card_off))
+        chk("card (on) carries masked proof, no full value",
+            "sha256" in card_on and "hunter2SuperSecret" not in card_on
+            and "alice.smith@example.com" not in card_on)
+        chk("card (off) carries NO values",
+            "hunter2SuperSecret" not in card_off
+            and "alice.smith@example.com" not in card_off
+            and "sha256" not in card_off)
+    except Exception as e:
+        chk("evidence card renders", False, "%s: %s" % (type(e).__name__, str(e)[:40]))
+    emit("-" * 92)
+    emit("   %d passed, %d failed" % (ok, bad))
+    return ok, bad
+
+
+if __name__ == "__main__":
+    if "--selftest" in sys.argv:
+        o, b = selftest()
+        sys.exit(1 if b else 0)
+    print(POLICY)
